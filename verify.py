@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """
-Standalone, zero-dependency exact verifier for the counterexample family G_{k,m}
-disproving the strong 2-kernel half-bound question of Nguyen, Scott, and Seymour
-(arXiv:2409.05039, Electronic Journal of Combinatorics 33(1), 2026, #P1.32).
+Standalone, zero-dependency exact verifier for the family G_{k,m} resolving
+an open question from Section 2 of Nguyen, Scott, and Seymour
+("Distant digraph domination", Electronic Journal of Combinatorics 33(1), 2026,
+#P1.32; arXiv:2409.05039).
 
 For each (k, m), constructs G_{k,m} and independently verifies:
   1. Simple oriented graph (no loops, no parallel arcs, no directed 2-cycles).
   2. No sources (every vertex has in-degree >= 1).
   3. (S, T) is a valid split and the UNIQUE split of G_{k,m}.
   4. {v, d} is a valid ordinary 2-kernel of size 2.
-  5. Exact minimum strong 2-kernel size equals (2k + 1)m + 1 (by exhaustive case
-     analysis over K cap T and forced vertices in S).
-  6. Optional cross-check via SciPy MILP if scipy/numpy are installed.
+  5. Exact minimum strong 2-kernel size equals (2k + 1)m + 1, verified by:
+     (a) structural case analysis over K cap T (`exact_min_strong_2kernel`),
+     (b) a general-purpose, definition-only pure-Python branch-and-bound solver
+         over independent sets (`exact_min_2kernel_general`) with zero knowledge
+         of the structure of G_{k,m}, and
+     (c) an optional SciPy MILP cross-check (explicitly reported as PASSED or
+         SKIPPED when SciPy is unavailable).
 """
 
 from __future__ import annotations
@@ -212,6 +217,171 @@ def exact_min_strong_2kernel(
     return best_size, best_K
 
 
+def exact_min_2kernel_general(
+    n: int,
+    S: List[int],
+    T: List[int],
+    out_adj: List[Set[int]],
+    strong: bool = True,
+) -> Optional[Tuple[int, Set[int]]]:
+    """
+    General-purpose, definition-only exact solver for minimum (strong or ordinary)
+    2-kernels in an arbitrary split digraph using pure-Python branch-and-bound
+    over independent sets.
+
+    Uses only the definitions of split digraph, independent set, 2-kernel, and
+    strong 2-kernel, with no knowledge of the structure of G_{k,m}.
+    Returns (min_size, best_K), or None if no valid kernel exists.
+    """
+    if n == 0:
+        return 0, set()
+
+    r1, r2 = compute_reach(n, out_adj)
+    S_set = set(S)
+    T_set = set(T)
+    S_mask = 0
+    for s in S_set:
+        S_mask |= 1 << s
+    T_mask = 0
+    for t in T_set:
+        T_mask |= 1 << t
+
+    # Closed undirected neighborhood bitmask for independence constraint
+    closed_adj = [1 << u for u in range(n)]
+    for u in range(n):
+        for w in out_adj[u]:
+            closed_adj[u] |= 1 << w
+            closed_adj[w] |= 1 << u
+
+    # Definition-only coverage bitmask for each vertex x
+    covers_mask = [0] * n
+    for x in range(n):
+        r1_m = 0
+        for u in r1[x]:
+            r1_m |= 1 << u
+        r2_m = 0
+        for u in r2[x]:
+            r2_m |= 1 << u
+        if not strong:
+            covers_mask[x] = r2_m
+        elif x in T_set:
+            # x in T 2-covers both S and T
+            covers_mask[x] = r2_m
+        else:
+            # x in S 2-covers S and 1-covers T
+            covers_mask[x] = (r2_m & S_mask) | (r1_m & T_mask)
+
+    # For each vertex u, bitmask of vertices x that validly cover u
+    coverers_mask = [0] * n
+    for x in range(n):
+        cm = covers_mask[x]
+        while cm:
+            lsb = cm & -cm
+            u = lsb.bit_length() - 1
+            coverers_mask[u] |= 1 << x
+            cm ^= lsb
+
+    all_mask = (1 << n) - 1
+    best_size = n + 1
+    best_mask = 0
+
+    def search(chosen_mask: int, chosen_size: int, avail_mask: int, uncovered_mask: int) -> None:
+        nonlocal best_size, best_mask
+
+        # Iterative unit propagation: any uncovered vertex with 0 available
+        # coverers prunes the branch; any with 1 available coverer forces it.
+        while uncovered_mask:
+            if chosen_size >= best_size:
+                return
+
+            best_u = -1
+            best_opts = 0
+            best_deg = n + 1
+
+            um = uncovered_mask
+            while um:
+                lsb = um & -um
+                u = lsb.bit_length() - 1
+                opts = coverers_mask[u] & avail_mask
+                if opts == 0:
+                    return
+                deg = opts.bit_count()
+                if deg < best_deg:
+                    best_deg = deg
+                    best_u = u
+                    best_opts = opts
+                    if deg == 1:
+                        break
+                um ^= lsb
+
+            if best_deg == 1:
+                x = best_opts.bit_length() - 1
+                chosen_mask |= 1 << x
+                chosen_size += 1
+                avail_mask &= ~closed_adj[x]
+                uncovered_mask &= ~covers_mask[x]
+            else:
+                break
+
+        if uncovered_mask == 0:
+            if chosen_size < best_size:
+                best_size = chosen_size
+                best_mask = chosen_mask
+            return
+
+        if chosen_size + 1 >= best_size:
+            return
+
+        # Admissible lower bound: ceiling(|uncovered| / max single-vertex coverage)
+        max_cov = 0
+        am = avail_mask
+        while am:
+            lsb = am & -am
+            x = lsb.bit_length() - 1
+            c = (covers_mask[x] & uncovered_mask).bit_count()
+            if c > max_cov:
+                max_cov = c
+            am ^= lsb
+        if max_cov == 0:
+            return
+        unc_count = uncovered_mask.bit_count()
+        lb = (unc_count + max_cov - 1) // max_cov
+        if chosen_size + lb >= best_size:
+            return
+
+        # Branch on the MRV uncovered vertex best_u; order candidates by coverage
+        candidates: List[int] = []
+        om = best_opts
+        while om:
+            lsb = om & -om
+            candidates.append(lsb.bit_length() - 1)
+            om ^= lsb
+        candidates.sort(key=lambda x: (covers_mask[x] & uncovered_mask).bit_count(), reverse=True)
+
+        cur_avail = avail_mask
+        for x in candidates:
+            if chosen_size + 1 >= best_size:
+                break
+            search(
+                chosen_mask | (1 << x),
+                chosen_size + 1,
+                cur_avail & ~closed_adj[x],
+                uncovered_mask & ~covers_mask[x],
+            )
+            cur_avail &= ~(1 << x)
+
+    search(0, 0, all_mask, all_mask)
+    if best_size > n:
+        return None
+
+    best_K = {u for u in range(n) if (best_mask >> u) & 1}
+    if strong:
+        assert is_strong_2kernel(n, S, T, out_adj, r1, r2, best_K)
+    else:
+        assert is_2kernel(n, out_adj, r2, best_K)
+    return best_size, best_K
+
+
 def milp_crosscheck(n: int, S: List[int], T: List[int], out_adj: List[Set[int]]) -> Optional[Tuple[int, int]]:
     """Optional independent SciPy MILP cross-check for (min_strong, min_std)."""
     try:
@@ -278,9 +448,22 @@ def milp_crosscheck(n: int, S: List[int], T: List[int], out_adj: List[Set[int]])
 
 
 def main() -> int:
-    instances = [(1, 7), (1, 8), (2, 5), (5, 10), (10, 10), (20, 10)]
-    print("Verifying counterexamples G_{k,m} to Nguyen-Scott-Seymour (EJC 33(1), 2026, #P1.32):")
-    for k, m in instances:
+    instances = [
+        (1, 6, False),  # Boundary case in G_{k,m}: |V|=38, min_strong=19 = |V|/2
+        (1, 7, True),   # Smallest counterexample in G_{k,m}: |V|=43, min_strong=22 > 21.5
+        (1, 8, True),
+        (2, 5, True),
+        (5, 10, True),
+        (10, 10, True),
+        (20, 10, True),
+    ]
+    general_crosscheck_set = {(1, 6), (1, 7), (2, 5)}
+    print(
+        "Verifying G_{k,m} for the Section 2 strong 2-kernel question of "
+        "Nguyen, Scott, and Seymour (EJC 33(1), 2026, #P1.32; arXiv:2409.05039):"
+    )
+    milp_available: Optional[bool] = None
+    for k, m, expect_counterexample in instances:
         n, S, T, out_adj, in_adj, meta = build_G(k, m)
         check_oriented_no_sources_unique_split(n, S, T, out_adj, in_adj)
         r1, r2 = compute_reach(n, out_adj)
@@ -291,21 +474,41 @@ def main() -> int:
         min_strong, _ = exact_min_strong_2kernel(n, S, T, out_adj, in_adj)
         expected = (2 * k + 1) * m + 1
         assert min_strong == expected, f"Mismatch: {min_strong} != {expected}"
-        assert min_strong > n / 2, f"Not a counterexample: {min_strong} <= {n/2}"
+        if expect_counterexample:
+            assert min_strong > n / 2, f"Expected counterexample: {min_strong} <= {n/2}"
+        else:
+            assert min_strong <= n / 2, f"Expected non-counterexample: {min_strong} > {n/2}"
 
-        milp_note = ""
+        notes: List[str] = []
+        if (k, m) in general_crosscheck_set:
+            gen_strong = exact_min_2kernel_general(n, S, T, out_adj, strong=True)
+            gen_std = exact_min_2kernel_general(n, S, T, out_adj, strong=False)
+            assert gen_strong is not None and gen_strong[0] == min_strong
+            assert gen_std is not None and gen_std[0] == 2
+            notes.append(f"[general exact solver: PASSED (strong={gen_strong[0]}, std={gen_std[0]})]")
+
         if n <= 60:
             mc = milp_crosscheck(n, S, T, out_adj)
             if mc is not None:
+                milp_available = True
                 assert mc[0] == min_strong and mc[1] == 2
-                milp_note = f" [MILP cross-checked: strong={mc[0]}, std={mc[1]}]"
+                notes.append(f"[MILP cross-check: PASSED (strong={mc[0]}, std={mc[1]})]")
+            else:
+                milp_available = False
+                notes.append("[MILP cross-check: SKIPPED (scipy not installed)]")
 
+        status = "counterexample" if expect_counterexample else "boundary (<= |V|/2)"
+        note_str = (" " + " ".join(notes)) if notes else ""
         print(
-            f"  G({k:2d}, {m:2d}): |V|={n:4d} (|T|={len(T):2d}, |S|={len(S):4d}), "
+            f"  G({k:2d}, {m:2d}) [{status:19s}]: |V|={n:4d} (|T|={len(T):2d}, |S|={len(S):4d}), "
             f"|V|/2={n/2:6.1f}, min_strong={min_strong:4d} ({min_strong/n:.4f}), "
-            f"std=2{milp_note}"
+            f"std=2{note_str}"
         )
-    print("All counterexamples verified successfully.")
+
+    milp_summary = (
+        "PASSED" if milp_available else "SKIPPED (scipy not installed)"
+    )
+    print(f"All instances verified successfully. [MILP cross-check: {milp_summary}]")
     return 0
 
 

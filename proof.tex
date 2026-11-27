@@ -6,7 +6,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}{Corollary}
 
-\title{Disproof of the Strong $2$-Kernel Half-Bound for Split Digraphs}
+\title{A Note on Strong $2$-Kernels in Split Digraphs}
 \author{}
 \date{}
 
@@ -14,7 +14,7 @@
 \maketitle
 
 \begin{abstract}
-Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and asked whether the same bound holds when the $2$-kernel is required to be \emph{strong}. We answer this question in the negative by constructing, for every $k, m \ge 1$, a finite split digraph $G_{k,m}$ with no sources, a unique split $(S,T)$, and $(3k+2)m + 2k + 6$ vertices whose minimum strong $2$-kernel has size $(2k+1)m + 1$. The smallest instance $G_{1,7}$ has $43$ vertices and minimum strong $2$-kernel size $22 > 43/2$, while letting $k, m \to \infty$ yields minimum strong $2$-kernels of size $(\frac{2}{3} - o(1))|G|$.
+In Section~2 of \emph{Distant digraph domination} (Electron.\ J.\ Combin.\ \textbf{33}(1), 2026, \#P1.32; \texttt{arXiv:2409.05039}), Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and remarked that they did not know whether the same bound holds when the $2$-kernel is required to be \emph{strong}. This note resolves that question in the negative by constructing, for every $k, m \ge 1$, a finite split digraph $G_{k,m}$ with no sources, a unique split $(S,T)$, and $(3k+2)m + 2k + 6$ vertices whose minimum strong $2$-kernel has size $(2k+1)m + 1$. Within the constructed family $G_{k,m}$, the smallest counterexample is $G_{1,7}$, which has $43$ vertices and minimum strong $2$-kernel size $22 > 43/2$ (whereas $G_{1,6}$ has $38$ vertices and minimum strong $2$-kernel size $19 = 38/2$); we do not claim that $43$ is the minimum order over all split digraphs. Letting $k, m \to \infty$ yields minimum strong $2$-kernels of size $(\frac{2}{3} - o(1))|G|$.
 \end{abstract}
 
 \section{Introduction}
@@ -80,7 +80,7 @@ Let $K$ be any strong $2$-kernel of $G_{k,m}$. Because $K$ is stable and $T$ is 
 \end{proof}
 
 \begin{corollary}
-The graph $G_{1,7}$ is a $43$-vertex split digraph with no sources and a unique split whose minimum strong $2$-kernel has size $22 > 21.5 = |G_{1,7}|/2$. Furthermore, for every $\varepsilon > 0$ there exists a split digraph $G$ with no sources and a unique split such that every strong $2$-kernel of $G$ has size at least $(\frac{2}{3} - \varepsilon)|G|$.
+The graph $G_{1,7}$ is a $43$-vertex split digraph with no sources and a unique split whose minimum strong $2$-kernel has size $22 > 21.5 = |G_{1,7}|/2$; it is the smallest counterexample in the constructed family $G_{k,m}$ (as $G_{1,6}$ has $38$ vertices and minimum strong $2$-kernel size $19 = 38/2$), though we do not claim it has minimum order over all split digraphs. Furthermore, for every $\varepsilon > 0$ there exists a split digraph $G$ with no sources and a unique split such that every strong $2$-kernel of $G$ has size at least $(\frac{2}{3} - \varepsilon)|G|$.
 \end{corollary}
 
 \begin{thebibliography}{1}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Disproof of the Strong 2-Kernel Half-Bound for Split Digraphs</title>
+  <title>Counterexamples to the Strong 2-Kernel Half-Bound for Split Digraphs</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -128,8 +128,8 @@
     <header>
       <h1>Counterexamples to the Strong 2-Kernel Half-Bound for Split Digraphs</h1>
       <p class="subtitle">
-        Explicit disproof of an open question by Tung Nguyen, Alex Scott, and Paul Seymour
-        (<em>Distant digraph domination</em>, EJC 33(1), 2026, #P1.32, arXiv:2409.05039).
+        A short note resolving an open question/remark from Section 2 of Tung Nguyen, Alex Scott, and Paul Seymour
+        (<em>Distant digraph domination</em>, EJC 33(1), 2026, #P1.32; arXiv:2409.05039).
       </p>
       <div class="badges">
         <a class="badge" href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs">GitHub Repo</a>
@@ -142,13 +142,18 @@
     <div class="card">
       <strong>Summary.</strong>
       A <em>split digraph</em> is an oriented graph whose vertex set partitions into a tournament <code>T</code>
-      and a stable set <code>S</code>. Nguyen, Scott, and Seymour proved that every split digraph with no sources admits
-      a 2-kernel <code>K</code> of size at most <code>|V|/2</code>, and asked whether the same bound holds when <code>K</code>
-      is required to be <strong>strong</strong> (every vertex in <code>T</code> is either 1-covered by <code>K</code>
-      or 2-covered by <code>K &cap; T</code>).
-      <strong>Answer: No.</strong> The explicit 43-vertex graph <code>G(1, 7)</code> (with no sources and a unique split)
-      admits an ordinary 2-kernel of size <strong>2</strong>, whereas every <em>strong</em> 2-kernel has size at least
-      <strong>22 &gt; 21.5</strong>. More generally, the family <code>G(k, m)</code> achieves ratios arbitrarily close to <strong>2/3</strong>.
+      and a stable set <code>S</code>. In Section 2 of <em>Distant digraph domination</em> (EJC 33(1), 2026, #P1.32;
+      arXiv:2409.05039), Nguyen, Scott, and Seymour proved that every split digraph with no sources admits
+      a 2-kernel <code>K</code> of size at most <code>|V|/2</code>, and remarked that they did not know whether
+      the same bound holds when <code>K</code> is required to be <strong>strong</strong> (every vertex in <code>T</code>
+      is either 1-covered by <code>K</code> or 2-covered by <code>K &cap; T</code>).
+      This note resolves that question in the negative: the 43-vertex split digraph <code>G(1, 7)</code> (with no
+      sources and a unique split) admits an ordinary 2-kernel of size <strong>2</strong>, whereas every
+      <em>strong</em> 2-kernel has size at least <strong>22 &gt; 21.5</strong>. Within the constructed family
+      <code>G(k, m)</code>, <code>G(1, 7)</code> is the smallest counterexample (<code>G(1, 6)</code> has 38 vertices
+      and minimum strong 2-kernel size <code>19 = 38/2</code>); it is not claimed to be the minimum-order
+      counterexample over all split digraphs. More generally, the family <code>G(k, m)</code> achieves ratios
+      arbitrarily close to <strong>2/3</strong>.
     </div>
 
     <div class="diagram-wrap">
@@ -225,10 +230,10 @@ python3 -m unittest test_verify.py -v</pre>
       const el = document.getElementById("s-verdict");
       if (strong > half) {
         el.style.color = "#dc2626";
-        el.textContent = `Counterexample! Min strong 2-kernel (${strong}) > |V|/2 (${half.toFixed(1)}), approaching ${(2*k+1)}/${(3*k+2)} = ${((2*k+1)/(3*k+2)).toFixed(4)}.`;
+        el.textContent = `Counterexample: min strong 2-kernel (${strong}) > |V|/2 (${half.toFixed(1)}), approaching ${(2*k+1)}/${(3*k+2)} = ${((2*k+1)/(3*k+2)).toFixed(4)}.`;
       } else {
         el.style.color = "#475569";
-        el.textContent = `Increase m slightly so (2k+1)m + 1 > |V|/2 (currently ${strong} <= ${half.toFixed(1)}).`;
+        el.textContent = `Not a counterexample: min strong 2-kernel (${strong}) <= |V|/2 (${half.toFixed(1)}). Increase m so (2k+1)m + 1 > |V|/2.`;
       }
     }
     kSlider.addEventListener("input", update);

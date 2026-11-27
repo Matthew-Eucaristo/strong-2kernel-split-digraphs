@@ -1,9 +1,9 @@
 # Counterexamples to the Strong 2-Kernel Half-Bound for Split Digraphs
 
-An explicit, self-contained **disproof** of an open question by **Tung Nguyen, Alex Scott, and Paul Seymour** in *"Distant digraph domination"* ([arXiv:2409.05039](https://arxiv.org/abs/2409.05039), *The Electronic Journal of Combinatorics* **33**(1), 2026, #P1.32).
+A short note resolving in the negative an open question/remark from Section 2 of **Tung Nguyen, Alex Scott, and Paul Seymour**, *"Distant digraph domination"* ([arXiv:2409.05039](https://arxiv.org/abs/2409.05039), *The Electronic Journal of Combinatorics* **33**(1), 2026, #P1.32).
 
 > **Summary.**
-> In *Distant digraph domination* (EJC 2026), Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and left open whether the same $|G|/2$ bound holds when the $2$-kernel is required to be *strong*. We resolve this question in the negative: the $43$-vertex split digraph $G_{1,7}$ (with no sources and a unique split) has an ordinary $2$-kernel of size $2$, yet every strong $2$-kernel has size at least $22 > 21.5 = |G_{1,7}|/2$. More generally, the explicit family $G_{k,m}$ shows that the minimum strong $2$-kernel size can approach $\frac{2}{3}|G|$.
+> In Section 2 of *Distant digraph domination* (EJC 33(1), 2026, #P1.32; arXiv:2409.05039), Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and remarked that they did not know whether the same $|G|/2$ bound holds when the $2$-kernel is required to be *strong*. This note resolves that question in the negative: the $43$-vertex split digraph $G_{1,7}$ (with no sources and a unique split) has an ordinary $2$-kernel of size $2$, whereas every strong $2$-kernel has size at least $22 > 21.5 = |G_{1,7}|/2$. Within the constructed family $G_{k,m}$, $G_{1,7}$ is the smallest counterexample ($G_{1,6}$ has $38$ vertices and minimum strong $2$-kernel size $19 = 38/2$); it is not claimed to be the minimum-order counterexample over all split digraphs. More generally, the explicit family $G_{k,m}$ shows that the minimum strong $2$-kernel size can approach $\frac{2}{3}|G|$.
 
 ![Structure of counterexample G(k, m)](diagram.svg)
 
@@ -16,7 +16,7 @@ Let $G$ be a finite **oriented graph** (a digraph with no loops, parallel arcs, 
 - A **$2$-kernel** (or *quasi-kernel*) $K \subseteq V(G)$ is a stable set such that every $u \in V(G)$ is reachable from $K$ by a directed path of length at most $2$ ($K$ *$2$-covers* $V(G)$).
 - A $2$-kernel $K$ is **strong** (with respect to $(S, T)$) if for every $t \in T$, either some vertex in $K$ $1$-covers $t$ (i.e., $t \in K$ or $x \to t$ for some $x \in K$), or some vertex in $K \cap T$ $2$-covers $t$.
 
-In Theorem 1.2 / 2.1 of [arXiv:2409.05039](https://arxiv.org/abs/2409.05039), Nguyen, Scott, and Seymour proved the Erdős–Székely small quasi-kernel conjecture for split digraphs: every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$. In Section 2, right after Theorem 2.1, they ask:
+In Theorem 1.2 / 2.1 of [arXiv:2409.05039](https://arxiv.org/abs/2409.05039), Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$. In Section 2, immediately after Theorem 2.1, they remark:
 
 > *"A 2-kernel $K$ is **strong** if for every vertex $v \in T$, either there is a vertex in $K$ that $1$-covers $v$, or a vertex in $K \cap T$ that $2$-covers $v$. (We do not know whether 1.2 remains true if we ask for a strong 2-kernel of size at most $|G|/2$.)"*
 
@@ -30,7 +30,7 @@ vertices such that:
    $$|K| \ge (2k+1)m + 1.$$
 
 In particular:
-- **$G_{1,7}$** has **$43$ vertices** ($|T| = 6$, $|S| = 37$, unique split), no sources, an ordinary $2$-kernel of size $2$, and minimum strong $2$-kernel size **$22 > 21.5 = |G_{1,7}|/2$**.
+- **$G_{1,7}$** has **$43$ vertices** ($|T| = 6$, $|S| = 37$, unique split), no sources, an ordinary $2$-kernel of size $2$, and minimum strong $2$-kernel size **$22 > 21.5 = |G_{1,7}|/2$**. This is the smallest counterexample **in the constructed family $G_{k,m}$** (for comparison, $G_{1,6}$ has $38$ vertices and minimum strong $2$-kernel size $19 = 38/2$); we do not claim that $43$ is the minimum order over all split digraphs.
 - Letting $m \to \infty$ gives $\frac{|K|}{|G_{k,m}|} \ge \frac{2k+1}{3k+2} - o(1)$, and letting $k \to \infty$ yields:
   $$\sup_{G} \frac{\min\{\,|K| : K \text{ is a strong } 2\text{-kernel of } G\,\}}{|G|} \ge \frac{2}{3}.$$
 
@@ -92,7 +92,8 @@ python3 -m unittest test_verify.py -v
 
 | Instance | $\|V\|$ | $\|T\|$ | $\|S\|$ | $\|V\|/2$ | Min ordinary $2$-kernel | Exact min strong $2$-kernel | Ratio $\|K\|/\|V\|$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| $G_{1,7}$ | 43 | 6 | 37 | 21.5 | 2 | **22** | 0.5116 |
+| $G_{1,6}$ (boundary) | 38 | 6 | 32 | 19.0 | 2 | 19 | 0.5000 |
+| $G_{1,7}$ (smallest in family) | 43 | 6 | 37 | 21.5 | 2 | **22** | 0.5116 |
 | $G_{1,8}$ | 48 | 6 | 42 | 24.0 | 2 | **25** | 0.5208 |
 | $G_{2,5}$ | 50 | 8 | 42 | 25.0 | 2 | **26** | 0.5200 |
 | $G_{5,10}$ | 186 | 14 | 172 | 93.0 | 2 | **111** | 0.5968 |
@@ -107,5 +108,5 @@ python3 -m unittest test_verify.py -v
 - `diagram.svg` — Schematic of the $G_{k,m}$ construction and the five-case proof.
 - `index.html` — Interactive web presentation with a $(k, m)$ parameter explorer.
 - `proof.tex` — Self-contained LaTeX manuscript containing the full proof.
-- `verify.py` — Standalone, zero-dependency Python verifier (with optional SciPy MILP cross-check).
-- `test_verify.py` — Automated unit tests verifying all graph properties and exact strong $2$-kernel bounds.
+- `verify.py` — Standalone, zero-dependency Python verifier combining structural case analysis, a general-purpose definition-only exact branch-and-bound solver (cross-checking $G_{1,6}$, $G_{1,7}$, and $G_{2,5}$), and an optional SciPy MILP cross-check (whose run/skip status is printed explicitly).
+- `test_verify.py` — Automated unit tests verifying all graph properties, brute-force equivalence of the general-purpose exact solver on random small split digraphs, and exact strong $2$-kernel bounds.
