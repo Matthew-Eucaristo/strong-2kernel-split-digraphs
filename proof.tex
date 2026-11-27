@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\title{Disproof of the Strong $2$-Kernel Half-Bound for Split Digraphs}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and asked whether the same bound holds when the $2$-kernel is required to be \emph{strong}. We answer this question in the negative by constructing, for every $k, m \ge 1$, a finite split digraph $G_{k,m}$ with no sources, a unique split $(S,T)$, and $(3k+2)m + 2k + 6$ vertices whose minimum strong $2$-kernel has size $(2k+1)m + 1$. The smallest instance $G_{1,7}$ has $43$ vertices and minimum strong $2$-kernel size $22 > 43/2$, while letting $k, m \to \infty$ yields minimum strong $2$-kernels of size $(\frac{2}{3} - o(1))|G|$.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{digraph} is a finite directed graph with no loops or parallel arcs, and an \emph{oriented graph} is a digraph with no directed $2$-cycles. For $X, Y \subseteq V(G)$, we say $X$ \emph{$k$-covers} $Y$ if for every $y \in Y$ there is a directed path of length at most $k$ from some $x \in X$ to $y$. A \emph{$2$-kernel} of $G$ is a stable set $K \subseteq V(G)$ that $2$-covers $V(G)$.
+
+A \emph{split} in an oriented graph $G$ is a partition $(S, T)$ of $V(G)$ such that $S$ is a stable set and $G[T]$ is a tournament; an oriented graph admitting a split is a \emph{split digraph}. In~\cite{NSS2026}, Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, confirming the Erd\H{o}s--Sz\'ekely small quasi-kernel conjecture for split digraphs. In Section~2 of~\cite{NSS2026}, they define a $2$-kernel $K$ to be \emph{strong} (with respect to $(S,T)$) if for every $t \in T$, either some vertex of $K$ $1$-covers $t$, or some vertex of $K \cap T$ $2$-covers $t$, and remark:
+\begin{quote}
+\emph{``We do not know whether 1.2 remains true if we ask for a strong $2$-kernel of size at most $|G|/2$.''}
+\end{quote}
+We show that this fails, and in fact the ratio of the minimum strong $2$-kernel size to $|G|$ can be arbitrarily close to $2/3$.
+
+\section{Construction and Proof}
+
+\begin{theorem}
+For all integers $k, m \ge 1$, there exists a split digraph $G_{k,m}$ with no sources, a unique split $(S,T)$, and $|V(G_{k,m})| = (3k+2)m + 2k + 6$ vertices such that:
+\begin{enumerate}
+  \item $G_{k,m}$ has a $2$-kernel of size $2$;
+  \item every strong $2$-kernel $K$ of $G_{k,m}$ has size $|K| \ge (2k+1)m + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $r = 2k+1$. Define $G_{k,m}$ on $V(G_{k,m}) = S \cup T$ where
+\[
+  T = \{p_0, p_1, b\} \cup \{t_0, t_1, \dots, t_{r-1}\}, \qquad
+  S = \{v, d\} \cup Q \cup \bigcup_{i=0}^{r-1} S_i,
+\]
+with $|Q| = (k+1)m$ and $|S_i| = m$ for each $i \in \mathbb{Z}_r$ (all sets pairwise disjoint). Orient the arcs inside $T$ to form a tournament:
+\begin{itemize}
+  \item $t_i \to t_{(i+j)\bmod r}$ for all $i \in \mathbb{Z}_r$ and $j \in \{1,\dots,k\}$;
+  \item $t_i \to p_0$ and $t_i \to p_1$ for all $i \in \mathbb{Z}_r$;
+  \item $p_0 \to p_1$, $p_0 \to b$, $p_1 \to b$, and $b \to t_i$ for all $i \in \mathbb{Z}_r$.
+\end{itemize}
+Orient the arcs between $S$ and $T$ as follows (leaving $S$ stable):
+\begin{itemize}
+  \item $p_0 \to v$, $v \to b$, and $v \to t_i$ for all $i \in \mathbb{Z}_r$ (so $v$ is non-adjacent to $p_1$);
+  \item $p_1 \to d$;
+  \item $b \to q$ for all $q \in Q$;
+  \item $t_i \to s$ for all $i \in \mathbb{Z}_r$ and $s \in S_i$.
+\end{itemize}
+
+Clearly $G_{k,m}$ is an oriented graph of order $(3k+2)m + 2k + 6$ with no sources: $t_0 \to p_0 \to p_1 \to b \to t_i$, $p_0 \to v$, $p_1 \to d$, $b \to Q$, and $t_i \to S_i$.
+
+\medskip\noindent\textbf{Uniqueness of the split.}
+Let $(S',T')$ be any split of $G_{k,m}$. Since $T$ is a clique and $S$ is stable, $|T \cap S'| \le 1$ and $|S \cap T'| \le 1$. No vertex of $S$ is adjacent to all of $T$ ($v$ misses $p_1$, and every other $s \in S$ has degree $1 < |T|$), and no vertex of $T$ is non-adjacent to all of $S$ ($p_0 \to v$, $p_1 \to d$, $b \to Q$, $t_i \to S_i$). If we swap one $t \in T$ with one $s \in S$, then $s$ adjacent to $T \setminus \{t\}$ forces $(t,s) = (p_1, v)$, which is impossible since $p_1 \to d \in S \setminus \{v\}$. Hence $(S,T)$ is the unique split of $G_{k,m}$.
+
+\medskip\noindent\textbf{Ordinary $2$-kernel.}
+The stable set $\{v, d\} \subseteq S$ is a $2$-kernel of size $2$: $v$ $1$-covers $\{b, t_0, \dots, t_{r-1}\}$ and $2$-covers $Q$ (via $b$), each $S_i$ (via $t_i$), and $\{p_0, p_1\}$ (via $t_0$).
+
+\medskip\noindent\textbf{Strong $2$-kernel lower bound.}
+Let $K$ be any strong $2$-kernel of $G_{k,m}$. Because $K$ is stable and $T$ is a tournament, $|K \cap T| \le 1$.
+\begin{itemize}
+  \item \emph{Case 1: $K \cap T = \emptyset$.} Since $K$ is strong, $p_0 \in T$ must be $1$-covered by $K \subseteq S$, impossible because $N^-(p_0) \cap S = \emptyset$.
+  \item \emph{Case 2: $K \cap T = \{p_1\}$.} Since $N^-(p_0) \cap S = \emptyset$, $p_0$ cannot be $1$-covered by $K \cap S$. Moreover $N^+(p_1) = \{b, d\}$ contains no in-neighbor of $p_0$ (as $p_0 \to b$ and $N^+(d) = \emptyset$), so $p_1$ does not $2$-cover $p_0$. Thus $p_0$ is not strongly covered.
+  \item \emph{Case 3: $K \cap T = \{b\}$.} Since $v \to b$, we have $v \notin K$. Now $N^-(v) = \{p_0\}$. Since $p_0 \notin N^+(b) = \{t_0,\dots,t_{r-1}\} \cup Q$, $b$ does not $2$-cover $v$; and since $N^-(p_0) \cap S = \emptyset$, no vertex of $K \cap S$ $2$-covers $v$. Thus $v$ is not $2$-covered by $K$, a contradiction.
+  \item \emph{Case 4: $K \cap T = \{p_0\}$.} Since $p_0 \to v$, we have $v \notin K$. For each $i \in \mathbb{Z}_r$ and $s \in S_i$, $N^-(s) = \{t_i\}$. Since $t_i \notin N^+(p_0) = \{p_1, b, v\}$, $p_0$ does not $2$-cover $s$; and since $v$ is the only vertex of $S$ with an arc to $t_i$ and $v \notin K$, no vertex of $(K \cap S) \setminus \{s\}$ $2$-covers $s$. Hence $\bigcup_{i=0}^{r-1} S_i \subseteq K$, so $|K| \ge 1 + rm = (2k+1)m + 1$.
+  \item \emph{Case 5: $K \cap T = \{t_i\}$ for some $i \in \mathbb{Z}_r$.} Since $v \to t_i$, we have $v \notin K$. For every $q \in Q$, $N^-(q) = \{b\}$; since $b \to t_i$, $t_i$ does not $2$-cover $q$, and since $v \notin K$ is the only vertex of $S$ with an arc to $b$, no vertex of $(K \cap S) \setminus \{q\}$ $2$-covers $q$. Thus $Q \subseteq K$. Likewise, for each of the $k$ indices $j \in \mathbb{Z}_r$ with $t_j \to t_i$ and every $s \in S_j$, $N^-(s) = \{t_j\}$; neither $t_i$ nor any vertex of $(K \cap S) \setminus \{s\}$ $2$-covers $s$, so $S_j \subseteq K$. Hence
+  \[
+    |K| \ge 1 + |Q| + km = 1 + (k+1)m + km = (2k+1)m + 1. \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{corollary}
+The graph $G_{1,7}$ is a $43$-vertex split digraph with no sources and a unique split whose minimum strong $2$-kernel has size $22 > 21.5 = |G_{1,7}|/2$. Furthermore, for every $\varepsilon > 0$ there exists a split digraph $G$ with no sources and a unique split such that every strong $2$-kernel of $G$ has size at least $(\frac{2}{3} - \varepsilon)|G|$.
+\end{corollary}
+
+\begin{thebibliography}{1}
+\bibitem{NSS2026}
+T.~Nguyen, A.~Scott, and P.~Seymour,
+\emph{Distant digraph domination},
+Electron.\ J.\ Combin.\ \textbf{33}(1) (2026), \#P1.32, \texttt{arXiv:2409.05039}.
+\end{thebibliography}
+
+\end{document}
