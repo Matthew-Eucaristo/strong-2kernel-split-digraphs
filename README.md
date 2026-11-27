@@ -2,9 +2,8 @@
 
 An explicit, self-contained **disproof** of an open question by **Tung Nguyen, Alex Scott, and Paul Seymour** in *"Distant digraph domination"* ([arXiv:2409.05039](https://arxiv.org/abs/2409.05039), *The Electronic Journal of Combinatorics* **33**(1), 2026, #P1.32).
 
-> **TL;DR (for CS / non-graph-theory readers):**
-> Take a directed graph whose nodes split into a tournament $T$ (every pair has one directed edge) and an independent set $S$ (no edges inside), with no node having in-degree $0$. Nguyen, Scott, and Seymour proved you can always find an independent set $K$ of size $\le |V|/2$ reaching every node in $\le 2$ hops, and asked if the same $|V|/2$ bound holds for a **strong** $2$-kernel (every node in $T$ is reached in $\le 1$ hop from $K$, or in $\le 2$ hops from $K \cap T$).
-> **Answer: No.** Our explicit **43-node** graph $G_{1,7}$ has an ordinary $2$-kernel of size **$2$**, yet every *strong* $2$-kernel requires at least **$22 > 21.5 = |V|/2$** nodes — and the infinite family $G_{k,m}$ pushes the ratio all the way to **$2/3$**.
+> **Summary.**
+> In *Distant digraph domination* (EJC 2026), Nguyen, Scott, and Seymour proved that every split digraph $G$ with no sources admits a $2$-kernel of size at most $|G|/2$, and left open whether the same $|G|/2$ bound holds when the $2$-kernel is required to be *strong*. We resolve this question in the negative: the $43$-vertex split digraph $G_{1,7}$ (with no sources and a unique split) has an ordinary $2$-kernel of size $2$, yet every strong $2$-kernel has size at least $22 > 21.5 = |G_{1,7}|/2$. More generally, the explicit family $G_{k,m}$ shows that the minimum strong $2$-kernel size can approach $\frac{2}{3}|G|$.
 
 ![Structure of counterexample G(k, m)](diagram.svg)
 
@@ -100,13 +99,13 @@ python3 -m unittest test_verify.py -v
 | $G_{10,10}$ | 346 | 24 | 322 | 173.0 | 2 | **211** | 0.6098 |
 | $G_{20,10}$ | 666 | 44 | 622 | 333.0 | 2 | **411** | 0.6171 |
 
-**Spot a flaw or edge case?** Please open an [issue](https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/issues) or PR — independent verification from graph theorists is very welcome!
+**Verification & Feedback.** If you identify any error, edge case, or related prior reference, please open an [issue](https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/issues) or pull request.
 
 ## Files
 
-- `README.md` — Visual overview, TL;DR, construction, complete proof, and verification table.
-- `diagram.svg` — Visual schematic of the $G_{k,m}$ construction and the 5-case proof.
-- `index.html` — Interactive GitHub Pages explainer (with live $(k, m)$ parameter slider).
-- `proof.tex` — Publication-ready LaTeX short note containing the full proof.
-- `verify.py` — Standalone, zero-dependency pure-Python verifier (with optional SciPy MILP cross-check).
+- `README.md` — Problem statement, construction, complete proof, diagram, and verification summary.
+- `diagram.svg` — Schematic of the $G_{k,m}$ construction and the five-case proof.
+- `index.html` — Interactive web presentation with a $(k, m)$ parameter explorer.
+- `proof.tex` — Self-contained LaTeX manuscript containing the full proof.
+- `verify.py` — Standalone, zero-dependency Python verifier (with optional SciPy MILP cross-check).
 - `test_verify.py` — Automated unit tests verifying all graph properties and exact strong $2$-kernel bounds.
