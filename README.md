@@ -1,10 +1,18 @@
 # Counterexamples to the Strong 2-Kernel Half-Bound for Split Digraphs
 
-This repository gives an explicit, self-contained **disproof** of an open question posed by **Tung Nguyen, Alex Scott, and Paul Seymour** in *"Distant digraph domination"* ([arXiv:2409.05039](https://arxiv.org/abs/2409.05039), *The Electronic Journal of Combinatorics* **33**(1), 2026, #P1.32).
+An explicit, self-contained **disproof** of an open question by **Tung Nguyen, Alex Scott, and Paul Seymour** in *"Distant digraph domination"* ([arXiv:2409.05039](https://arxiv.org/abs/2409.05039), *The Electronic Journal of Combinatorics* **33**(1), 2026, #P1.32).
+
+> **TL;DR (for CS / non-graph-theory readers):**
+> Take a directed graph whose nodes split into a tournament $T$ (every pair has one directed edge) and an independent set $S$ (no edges inside), with no node having in-degree $0$. Nguyen, Scott, and Seymour proved you can always find an independent set $K$ of size $\le |V|/2$ reaching every node in $\le 2$ hops, and asked if the same $|V|/2$ bound holds for a **strong** $2$-kernel (every node in $T$ is reached in $\le 1$ hop from $K$, or in $\le 2$ hops from $K \cap T$).
+> **Answer: No.** Our explicit **43-node** graph $G_{1,7}$ has an ordinary $2$-kernel of size **$2$**, yet every *strong* $2$-kernel requires at least **$22 > 21.5 = |V|/2$** nodes — and the infinite family $G_{k,m}$ pushes the ratio all the way to **$2/3$**.
+
+![Structure of counterexample G(k, m)](diagram.svg)
+
+---
 
 ## The Open Question
 
-Let $G$ be a finite **oriented graph** (a digraph with no loops, parallel arcs, or directed 2-cycles).
+Let $G$ be a finite **oriented graph** (a digraph with no loops, parallel arcs, or directed $2$-cycles).
 - A **split** of $G$ is a partition $(S, T)$ of $V(G)$ such that $S$ is a stable set and $G[T]$ is a tournament. An oriented graph admitting a split is a **split digraph**.
 - A **$2$-kernel** (or *quasi-kernel*) $K \subseteq V(G)$ is a stable set such that every $u \in V(G)$ is reachable from $K$ by a directed path of length at most $2$ ($K$ *$2$-covers* $V(G)$).
 - A $2$-kernel $K$ is **strong** (with respect to $(S, T)$) if for every $t \in T$, either some vertex in $K$ $1$-covers $t$ (i.e., $t \in K$ or $x \to t$ for some $x \in K$), or some vertex in $K \cap T$ $2$-covers $t$.
@@ -14,8 +22,6 @@ In Theorem 1.2 / 2.1 of [arXiv:2409.05039](https://arxiv.org/abs/2409.05039), Ng
 > *"A 2-kernel $K$ is **strong** if for every vertex $v \in T$, either there is a vertex in $K$ that $1$-covers $v$, or a vertex in $K \cap T$ that $2$-covers $v$. (We do not know whether 1.2 remains true if we ask for a strong 2-kernel of size at most $|G|/2$.)"*
 
 ## Main Result
-
-We answer this question in the **negative**, and show that the minimum strong $2$-kernel size can in fact approach $\frac{2}{3}|G|$.
 
 **Theorem.** For every pair of positive integers $k, m \ge 1$, there exists a finite split digraph $G_{k,m}$ with **no sources**, a **unique** split $(S, T)$, and
 $$|V(G_{k,m})| = (3k+2)m + 2k + 6$$
@@ -50,7 +56,7 @@ Let $r = 2k + 1$. Define $G_{k,m}$ with partition $(S, T)$ as follows:
   - $b \to q$ for all $q \in Q$,
   - $t_i \to s$ for all $i \in \mathbb{Z}_r$ and all $s \in S_i$.
 
-## Proof
+## Complete Proof
 
 1. **Oriented graph and no sources.** Every pair in $T$ has exactly one arc, $S$ is stable, and no pair between $S$ and $T$ has arcs in both directions. Every vertex has in-degree at least $1$: $t_i \to p_0$, $p_0 \to p_1$, $p_0 \to b$, $b \to t_i$, $p_0 \to v$, $p_1 \to d$, $b \to q$ ($\forall q \in Q$), and $t_i \to s$ ($\forall s \in S_i$).
 
@@ -76,9 +82,9 @@ Let $r = 2k + 1$. Define $G_{k,m}$ with partition $(S, T)$ as follows:
 
    In every feasible case, $|K| \ge (2k+1)m + 1$. (Equality is achieved by $\{p_0\} \cup \bigcup_{i=0}^{r-1} S_i$ and by $\{t_i\} \cup Q \cup \bigcup_{t_j \to t_i} S_j$.) $\blacksquare$
 
-## Verification
+## Verification & Peer Review
 
-Run the zero-dependency exact verifier and test suite:
+Run the zero-dependency exact verifier and test suite locally:
 
 ```bash
 python3 verify.py
@@ -94,9 +100,13 @@ python3 -m unittest test_verify.py -v
 | $G_{10,10}$ | 346 | 24 | 322 | 173.0 | 2 | **211** | 0.6098 |
 | $G_{20,10}$ | 666 | 44 | 622 | 333.0 | 2 | **411** | 0.6171 |
 
+**Spot a flaw or edge case?** Please open an [issue](https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/issues) or PR — independent verification from graph theorists is very welcome!
+
 ## Files
 
-- `README.md` — Problem statement, construction, complete proof, and verification summary.
+- `README.md` — Visual overview, TL;DR, construction, complete proof, and verification table.
+- `diagram.svg` — Visual schematic of the $G_{k,m}$ construction and the 5-case proof.
+- `index.html` — Interactive GitHub Pages explainer (with live $(k, m)$ parameter slider).
 - `proof.tex` — Publication-ready LaTeX short note containing the full proof.
 - `verify.py` — Standalone, zero-dependency pure-Python verifier (with optional SciPy MILP cross-check).
 - `test_verify.py` — Automated unit tests verifying all graph properties and exact strong $2$-kernel bounds.

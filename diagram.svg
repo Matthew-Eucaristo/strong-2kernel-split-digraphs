@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="920" height="470" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="460" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">
+    Counterexample G(k, m) to the Strong 2-Kernel Half-Bound (Nguyen–Scott–Seymour, EJC 2026)
+  </text>
+  <text x="460" y="54" text-anchor="middle" font-size="12.5" fill="#475569">
+    Unique split (S, T)  |  No sources  |  Ordinary 2-kernel = {v, d} (size 2)  |  Every strong 2-kernel has size ≥ (2k+1)m + 1 → 2/3 |V|
+  </text>
+
+  <!-- Left container: Tournament T -->
+  <rect x="28" y="72" width="380" height="330" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="46" y="96" font-size="13.5" font-weight="700" fill="#1d4ed8">Tournament T  (2k + 4 vertices)</text>
+  <text x="46" y="113" font-size="11" fill="#3b82f6">Every pair has an arc; |K ∩ T| ≤ 1 by stability</text>
+
+  <!-- Right container: Stable set S -->
+  <rect x="470" y="72" width="422" height="330" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="488" y="96" font-size="13.5" font-weight="700" fill="#15803d">Stable Set S  (2 + (3k + 2)m vertices)</text>
+  <text x="488" y="113" font-size="11" fill="#16a34a">No arcs inside S</text>
+
+  <!-- Nodes in T -->
+  <!-- p0 -->
+  <circle cx="110" cy="162" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="110" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">p₀</text>
+  <text x="110" y="174" text-anchor="middle" font-size="9.5" fill="#1d4ed8">pure-up</text>
+
+  <!-- p1 -->
+  <circle cx="235" cy="162" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="235" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">p₁</text>
+  <text x="235" y="174" text-anchor="middle" font-size="9.5" fill="#1d4ed8">pure-up</text>
+
+  <!-- b -->
+  <circle cx="335" cy="245" r="24" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="335" y="244" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">b</text>
+  <text x="335" y="257" text-anchor="middle" font-size="9" fill="#dc2626">blocked</text>
+
+  <!-- T_cyc box -->
+  <rect x="64" y="285" width="215" height="94" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5,3"/>
+  <text x="171" y="308" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Regular Tournament T_cyc</text>
+  <text x="171" y="326" text-anchor="middle" font-size="11.5" fill="#334155">t₀, t₁, …, t_{2k}  (r = 2k + 1)</text>
+  <text x="171" y="344" text-anchor="middle" font-size="10.5" fill="#475569">each tᵢ beats k others &amp; loses to k others</text>
+  <text x="171" y="365" text-anchor="middle" font-size="10" fill="#64748b">(for k = 1: directed 3-cycle t₀ → t₁ → t₂ → t₀)</text>
+
+  <!-- Arcs inside T -->
+  <!-- p0 -> p1 -->
+  <line x1="134" y1="162" x2="208" y2="162" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <!-- p1 -> b -->
+  <line x1="254" y1="178" x2="315" y2="227" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <!-- p0 -> b (curved) -->
+  <path d="M 130 176 Q 225 225 309 242" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <!-- b -> T_cyc -->
+  <line x1="314" y1="259" x2="278" y2="288" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <text x="313" y="290" font-size="10.5" font-weight="600" fill="#dc2626">b → all tᵢ</text>
+  <!-- T_cyc -> p0, p1 -->
+  <line x1="110" y1="285" x2="110" y2="190" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <line x1="195" y1="285" x2="226" y2="189" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="68" y="246" font-size="10.5" font-weight="600" fill="#1d4ed8">all tᵢ → p₀, p₁</text>
+
+  <!-- Nodes in S -->
+  <!-- d -->
+  <circle cx="555" cy="145" r="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="555" y="150" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14532d">d</text>
+
+  <!-- v -->
+  <circle cx="555" cy="215" r="24" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+  <text x="555" y="213" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">v</text>
+  <text x="555" y="226" text-anchor="middle" font-size="8.8" fill="#b45309">problem</text>
+
+  <!-- Q box -->
+  <rect x="665" y="198" width="198" height="62" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="764" y="223" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">Q   (|Q| = (k + 1)m)</text>
+  <text x="764" y="243" text-anchor="middle" font-size="11" fill="#475569">in-neighbor: only b</text>
+
+  <!-- S_0..S_{r-1} box -->
+  <rect x="612" y="294" width="251" height="82" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="737" y="320" text-anchor="middle" font-size="13.5" font-weight="700" fill="#14532d">S₀, S₁, …, S_{2k}</text>
+  <text x="737" y="339" text-anchor="middle" font-size="11.5" fill="#334155">each |Sᵢ| = m   (total (2k + 1)m)</text>
+  <text x="737" y="359" text-anchor="middle" font-size="11" fill="#475569">in-neighbor of Sᵢ: only tᵢ</text>
+
+  <!-- Arcs between T and S -->
+  <!-- p1 -> d -->
+  <path d="M 259 156 Q 405 125 533 143" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-green)"/>
+  <text x="428" y="131" font-size="10.5" fill="#059669">p₁ → d (unique split)</text>
+
+  <!-- p0 -> v -->
+  <path d="M 131 149 Q 345 92 536 196" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text x="415" y="176" font-size="10.5" font-weight="600" fill="#334155">p₀ → v (non-adj to p₁)</text>
+
+  <!-- v -> b -->
+  <line x1="531" y1="219" x2="362" y2="242" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <text x="438" y="224" font-size="10.5" font-weight="600" fill="#dc2626">v → b</text>
+
+  <!-- v -> T_cyc -->
+  <path d="M 538 233 Q 425 298 282 315" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arr-red)"/>
+  <text x="424" y="286" font-size="10.5" font-weight="600" fill="#dc2626">v → all tᵢ</text>
+
+  <!-- b -> Q -->
+  <path d="M 358 251 Q 515 270 662 238" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arr-slate)"/>
+  <text x="585" y="266" font-size="10.5" font-weight="600" fill="#334155">b → Q</text>
+
+  <!-- T_cyc -> S_i -->
+  <line x1="279" y1="346" x2="609" y2="346" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="444" y="339" text-anchor="middle" font-size="11" font-weight="600" fill="#059669">tᵢ → Sᵢ  (for each i = 0, …, 2k)</text>
+
+  <!-- Bottom summary strip -->
+  <rect x="28" y="414" width="864" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="460" y="432" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">
+    Why every strong 2-kernel K has |K| ≥ (2k+1)m + 1:
+  </text>
+  <text x="460" y="448" text-anchor="middle" font-size="11" fill="#334155">
+    K∩T=∅ or {p₁}: p₀ uncovered  •  K∩T={b}: v uncovered  •  K∩T={p₀}: forces all ∪Sᵢ  •  K∩T={tᵢ}: forces Q and k groups Sⱼ (total (k+1)m + km)
+  </text>
+</svg>

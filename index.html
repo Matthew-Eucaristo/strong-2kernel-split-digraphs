@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disproof of the Strong 2-Kernel Half-Bound for Split Digraphs</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --red: #dc2626;
+      --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 10px; }
+    h2 { font-size: 1.35rem; margin: 34px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 1rem; margin: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      text-decoration: none;
+    }
+    .badge.green { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; }
+    .badge.red { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin: 18px 0;
+    }
+    .diagram-wrap {
+      margin: 22px 0;
+      text-align: center;
+    }
+    .diagram-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .label { font-size: 0.78rem; color: var(--muted); }
+    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .stat .val.pass { color: var(--red); }
+    .stat .val.ok { color: var(--green); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: var(--surface); }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+    }
+    pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    ul li { margin: 6px 0; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Counterexamples to the Strong 2-Kernel Half-Bound for Split Digraphs</h1>
+      <p class="subtitle">
+        Explicit disproof of an open question by Tung Nguyen, Alex Scott, and Paul Seymour
+        (<em>Distant digraph domination</em>, EJC 33(1), 2026, #P1.32, arXiv:2409.05039).
+      </p>
+      <div class="badges">
+        <a class="badge" href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs">GitHub Repo</a>
+        <a class="badge" href="https://arxiv.org/abs/2409.05039">arXiv:2409.05039</a>
+        <a class="badge green" href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/blob/main/proof.tex">LaTeX Proof</a>
+        <a class="badge red" href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/blob/main/verify.py">Zero-Dep Verifier</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <strong>TL;DR (for CS / non-graph-theory readers):</strong>
+      A <em>split digraph</em> splits its nodes into a clique/tournament <code>T</code> (every pair has a directed edge)
+      and an independent set <code>S</code> (no edges inside). Nguyen, Scott, and Seymour proved that when no node has in-degree 0,
+      you can always pick an independent set <code>K</code> of size &le; |V|/2 that reaches every node in &le; 2 hops,
+      and asked if the same |V|/2 bound holds for a <strong>strong</strong> 2-kernel (where every node in <code>T</code> is either
+      reached in &le; 1 hop from <code>K</code>, or in &le; 2 hops from <code>K &cap; T</code>).
+      <strong>Answer: No.</strong> Our 43-node graph <code>G(1, 7)</code> has a 2-hop kernel of size <strong>2</strong>,
+      yet every <em>strong</em> 2-kernel needs at least <strong>22 &gt; 21.5</strong> nodes — and the family <code>G(k, m)</code> pushes the ratio all the way to <strong>2/3</strong>.
+    </div>
+
+    <div class="diagram-wrap">
+      <img src="diagram.svg" alt="Structure of counterexample G(k, m)" />
+    </div>
+
+    <h2>Interactive Parameter Explorer for G(k, m)</h2>
+    <div class="card">
+      <div class="controls">
+        <label>
+          <strong>k</strong> (tournament size r = 2k + 1): <span id="k-val">1</span><br/>
+          <input id="k-slider" type="range" min="1" max="25" value="1" style="width:100%" />
+        </label>
+        <label>
+          <strong>m</strong> (clone multiplicity): <span id="m-val">7</span><br/>
+          <input id="m-slider" type="range" min="1" max="30" value="7" style="width:100%" />
+        </label>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><div class="label">Total vertices |V|</div><div class="val" id="s-n">43</div></div>
+        <div class="stat"><div class="label">Half bound |V|/2</div><div class="val" id="s-half">21.5</div></div>
+        <div class="stat"><div class="label">Min ordinary 2-kernel</div><div class="val ok">2</div></div>
+        <div class="stat"><div class="label">Exact min strong 2-kernel</div><div class="val pass" id="s-strong">22</div></div>
+        <div class="stat"><div class="label">Ratio |K| / |V|</div><div class="val" id="s-ratio">0.5116</div></div>
+      </div>
+      <p id="s-verdict" style="margin:12px 0 0;font-weight:600;color:#dc2626;"></p>
+    </div>
+
+    <h2>Why the Proof Works (5-Case Exhaustive Check)</h2>
+    <p>
+      Because <code>K</code> is an independent set and <code>T</code> is a tournament, <code>|K &cap; T| &le; 1</code>.
+      Checking all five possibilities for <code>K &cap; T</code> takes half a page:
+    </p>
+    <ul>
+      <li><strong>K &cap; T = &empty;:</strong> Impossible — <code>p₀</code> has no incoming edges from <code>S</code>, so it cannot be 1-covered by <code>K &sube; S</code>.</li>
+      <li><strong>K &cap; T = {p₁}:</strong> Impossible — <code>p₀</code> is neither 1-covered by <code>S</code> nor 2-covered by <code>p₁</code> (since <code>N⁺(p₁) = {b, d}</code> and <code>p₀ &rarr; b</code>).</li>
+      <li><strong>K &cap; T = {b}:</strong> Impossible — <code>v &rarr; b</code> excludes <code>v</code> from <code>K</code>, and <code>N⁻(v) = {p₀}</code> is unreachable in 1 hop from <code>b</code> or <code>S</code>, so <code>v</code> is not 2-covered.</li>
+      <li><strong>K &cap; T = {p₀}:</strong> <code>p₀ &rarr; v</code> excludes <code>v</code>; no remaining vertex can 2-cover any <code>s &isin; Sᵢ</code>, forcing all <code>(2k+1)m</code> vertices of <code>&cup; Sᵢ</code> into <code>K</code> &rArr; <code>|K| &ge; (2k+1)m + 1</code>.</li>
+      <li><strong>K &cap; T = {tᵢ}:</strong> <code>v &rarr; tᵢ</code> excludes <code>v</code>; neither <code>tᵢ</code> nor any vertex of <code>S \ {v}</code> can 2-cover <code>Q</code> or the <code>k</code> groups <code>Sⱼ</code> with <code>tⱼ &rarr; tᵢ</code>, forcing <code>Q &cup; &cup; Sⱼ &sube; K</code> &rArr; <code>|K| &ge; 1 + (k+1)m + km = (2k+1)m + 1</code>.</li>
+    </ul>
+
+    <h2>Verify Locally (Zero Dependencies)</h2>
+    <pre>git clone https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs.git
+cd strong-2kernel-split-digraphs
+python3 verify.py
+python3 -m unittest test_verify.py -v</pre>
+    <p>
+      Think there is a bug, edge case, or misread definition? Please open an
+      <a href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs/issues">issue on GitHub</a> —
+      independent mathematical review is very welcome!
+    </p>
+
+    <footer>
+      Repository: <a href="https://github.com/Matthew-Eucaristo/strong-2kernel-split-digraphs">Matthew-Eucaristo/strong-2kernel-split-digraphs</a>
+      &middot; Source paper: Nguyen, Scott, Seymour, <em>Distant digraph domination</em>, EJC 33(1) (2026), #P1.32.
+    </footer>
+  </div>
+
+  <script>
+    const kSlider = document.getElementById("k-slider");
+    const mSlider = document.getElementById("m-slider");
+    function update() {
+      const k = parseInt(kSlider.value, 10);
+      const m = parseInt(mSlider.value, 10);
+      document.getElementById("k-val").textContent = k;
+      document.getElementById("m-val").textContent = m;
+      const n = (3 * k + 2) * m + 2 * k + 6;
+      const strong = (2 * k + 1) * m + 1;
+      const half = n / 2;
+      const ratio = strong / n;
+      document.getElementById("s-n").textContent = n;
+      document.getElementById("s-half").textContent = half.toFixed(1);
+      document.getElementById("s-strong").textContent = strong;
+      document.getElementById("s-ratio").textContent = ratio.toFixed(4);
+      const el = document.getElementById("s-verdict");
+      if (strong > half) {
+        el.style.color = "#dc2626";
+        el.textContent = `Counterexample! Min strong 2-kernel (${strong}) > |V|/2 (${half.toFixed(1)}), approaching ${(2*k+1)}/${(3*k+2)} = ${((2*k+1)/(3*k+2)).toFixed(4)}.`;
+      } else {
+        el.style.color = "#475569";
+        el.textContent = `Increase m slightly so (2k+1)m + 1 > |V|/2 (currently ${strong} <= ${half.toFixed(1)}).`;
+      }
+    }
+    kSlider.addEventListener("input", update);
+    mSlider.addEventListener("input", update);
+    update();
+  </script>
+</body>
+</html>
